@@ -2,11 +2,17 @@ use std::thread::available_parallelism;
 use tokio::runtime::Builder;
 use database::Database;
 use dotenvy::dotenv;
+use discord::start_bot;
 
 async fn start() {
     // Setup MySQL Database
     let database = Database::new(
         &std::env::var("DB_URL").expect("DB_URL environment variable must be set")
+    ).await;
+
+    start_bot(
+        std::env::var("BOT_TOKEN").expect("BOT_TOKEN environment variable must be set"),
+        &database,
     ).await;
 }
 
