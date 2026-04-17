@@ -2,7 +2,7 @@
 
 #[derive(Error, Debug)]
 pub enum Error {
-    #[error("driver error")]
+    #[error("driver error: {0}")]
     Driver(#[from] sqlx::Error)
 }
 

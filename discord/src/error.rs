@@ -2,10 +2,10 @@
 
 #[derive(Error, Debug)]
 pub enum Error {
-    #[error("internal error")]
+    #[error("internal error: {0}")]
     Serenity(#[from] serenity::Error),
-    
-    #[error("database error")]
+
+    #[error("database error: {0}")]
     Database(#[from] database::Error),
 }
 
