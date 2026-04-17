@@ -11,7 +11,7 @@ pub async fn balance(
     let u = user.as_ref().unwrap_or_else(|| ctx.author());
     let user_id = &u.id.to_string();
 
-    let balance = ctx.data().db.get_balance(user_id).await?;
+    let balance = ctx.data().get_balance(user_id).await?;
 
     let response = format!("{} has {} Daphne", u.name, balance);
     ctx.say(response).await?;

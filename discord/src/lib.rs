@@ -7,13 +7,10 @@ use poise::{Framework, FrameworkOptions, PrefixFrameworkOptions};
 use poise::builtins::register_globally;
 use serenity::client::ClientBuilder;
 use serenity::prelude::GatewayIntents;
-use database::Database;
 
-struct Data {
-    pub db: &'static Database,
-}
+type Database = &'static database::Database;
 
-type Context<'a> = poise::Context<'a, Data, Error>;
+type Context<'a> = poise::Context<'a, Database, Error>;
 
 /// Get details of commands
 #[poise::command(prefix_command, track_edits, slash_command)]
@@ -30,7 +27,7 @@ pub async fn help(
     Ok(())
 }
 
-pub async fn start_bot(token: String, database: &'static Database) {
+pub async fn start_bot(token: String, database: Database) {
     let framework = Framework::builder()
         .options(FrameworkOptions {
             commands: vec![
@@ -46,7 +43,7 @@ pub async fn start_bot(token: String, database: &'static Database) {
         .setup(move |ctx, _ready, framework| {
             Box::pin(async move {
                 register_globally(ctx, &framework.options().commands).await?;
-                Ok(Data { db: database })
+                Ok(database)
             })
         })
         .build();
