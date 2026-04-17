@@ -1,37 +1,52 @@
+mod econ;
+mod error;
+
+use error::{Error, Result};
+
 use poise::{Framework, FrameworkOptions, PrefixFrameworkOptions};
 use poise::builtins::register_globally;
 use serenity::client::ClientBuilder;
 use serenity::prelude::GatewayIntents;
 use database::Database;
 
-type Error = Box<dyn std::error::Error + Send + Sync>;
-type Context<'a> = poise::Context<'a, (), Error>;
+struct Data {
+    pub db: &'static Database,
+}
 
-#[poise::command(slash_command, prefix_command, aliases("bal"))]
-async fn balance(
+type Context<'a> = poise::Context<'a, Data, Error>;
+
+/// Get details of commands
+#[poise::command(prefix_command, track_edits, slash_command)]
+pub async fn help(
     ctx: Context<'_>,
-    #[description = "Selected user"] user: Option<poise::serenity_prelude::User>,
-) -> Result<(), Error> {
-    let u = user.as_ref().unwrap_or_else(|| ctx.author());
-    let response = format!("{} has no money, lol.", u.name);
-    ctx.say(response).await?;
+    #[description = "Specific command to show help about"] command: Option<String>,
+) -> Result<()> {
+    let config = poise::builtins::PrettyHelpConfiguration {
+        extra_text_at_bottom: "Type -help command for more info on a command.",
+        ..Default::default()
+    };
+
+    poise::builtins::pretty_help(ctx, command.as_deref(), config).await?;
     Ok(())
 }
 
-pub async fn start_bot(token: String, database: &Database) {
+pub async fn start_bot(token: String, database: &'static Database) {
     let framework = Framework::builder()
         .options(FrameworkOptions {
-            commands: vec![balance()],
+            commands: vec![
+                help(),
+                econ::balance()
+            ],
             prefix_options: PrefixFrameworkOptions {
                 prefix: Some("-".into()),
                 ..Default::default()
             },
             ..Default::default()
         })
-        .setup(|ctx, _ready, framework| {
+        .setup(move |ctx, _ready, framework| {
             Box::pin(async move {
                 register_globally(ctx, &framework.options().commands).await?;
-                Ok(())
+                Ok(Data { db: database })
             })
         })
         .build();

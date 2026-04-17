@@ -367,6 +367,7 @@ name = "database"
 version = "0.1.0"
 dependencies = [
  "sqlx",
+ "thiserror 2.0.18",
 ]
 
 [[package]]
@@ -420,6 +421,7 @@ dependencies = [
  "database",
  "poise",
  "serenity",
+ "thiserror 2.0.18",
 ]
 
 [[package]]
